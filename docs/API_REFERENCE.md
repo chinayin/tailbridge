@@ -1,6 +1,6 @@
 # REST 管理
 
-TailBridge 使用 Headscale 自带的 HTTPS REST API，入口为 `${SERVER_URL}/api/v1`，无需额外服务或 CLI。本文对应 **Headscale 0.29.7**；完整字段见部署实例的 `/swagger`、`/swagger/v1/openapiv2.json` 和[固定版本 schema](https://github.com/juanfont/headscale/blob/v0.29.7/gen/openapiv2/headscale/v1/headscale.swagger.json)。JSON 字段使用 camelCase，ID 返回为字符串。
+TailBridge 使用 Headscale 自带的 HTTPS REST API，入口为 `${SERVER_URL}/api/v1`，无需额外服务或 CLI。本文对应 **Headscale 0.29.8**；完整字段见部署实例的 `/swagger`、`/swagger/v1/openapiv2.json` 和[固定版本 schema](https://github.com/juanfont/headscale/blob/v0.29.8/gen/openapiv2/headscale/v1/headscale.swagger.json)。JSON 字段使用 camelCase，ID 返回为字符串。
 
 ## 认证
 
@@ -67,7 +67,7 @@ api /preauthkey/expire -X POST --data "{\"id\":\"${TB_KEY_ID}\"}"
 api "/preauthkey?id=${TB_KEY_ID}" -X DELETE
 ```
 
-用户改名使用 `POST /user/{用户ID}/rename/{新名称}`；删除使用 `DELETE /user/{用户ID}`，先处理该用户的节点。`preauthkey` 的过期和删除参数是 **key ID**，不是 key 明文或用户名。[上游接口定义](https://github.com/juanfont/headscale/blob/v0.29.7/proto/headscale/v1/headscale.proto)
+用户改名使用 `POST /user/{用户ID}/rename/{新名称}`；删除使用 `DELETE /user/{用户ID}`，先处理该用户的节点。`preauthkey` 的过期和删除参数是 **key ID**，不是 key 明文或用户名。[上游接口定义](https://github.com/juanfont/headscale/blob/v0.29.8/proto/headscale/v1/headscale.proto)
 
 ## 节点与路由
 

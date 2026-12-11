@@ -97,7 +97,7 @@ print(package, end='')
         self.assertNotIn('# operator edit', self.config().read_text())
 
     def test_rerun_and_force_keep_maintained_policy_and_derp_map(self):
-        self.run_install()
+        self.run_install('--headscale-version', '0.29.7')
         self.config('policy.hujson').write_text('{"grants":[{"src":["*"],"dst":["*"],"ip":["*"]}]}')
         self.config('derp.yaml').write_text(self.config('derp.yaml').read_text() + '# second region\n')
         before = {name: self.config(name).read_bytes() for name in ('policy.hujson', 'derp.yaml')}
@@ -219,8 +219,10 @@ print(package, end='')
         self.assertIn('control.example.test', self.config().read_text())
 
     def test_dry_run_resolves_version_overrides_without_side_effects(self):
-        result = self.run_install('--dry-run', '--headscale-version', '0.29.8')
+        result = self.run_install('--dry-run')
         self.assertIn('headscale_0.29.8_linux_arm64.deb', result.stderr)
+        result = self.run_install('--dry-run', '--headscale-version', '0.29.7')
+        self.assertIn('headscale_0.29.7_linux_arm64.deb', result.stderr)
         self.assertFalse(self.prefix.exists())
         self.assertNotIn('versions.env', result.stderr)
         result = self.run_install('--dry-run', '--tailscale-version', '1.104.6', role='node',
@@ -961,7 +963,7 @@ else:
 
     def control_runtime(self, multiline=True):
         self.stub('id', 'print("0")')
-        output = 'headscale version v0.29.7\ncommit: abc\nbuild time: today\nbuild info: release' if multiline else 'headscale version v0.29.7'
+        output = 'headscale version v0.29.8\ncommit: abc\nbuild time: today\nbuild info: release' if multiline else 'headscale version v0.29.8'
         self.stub('headscale', f'print({output!r}) if sys.argv[1] == "version" else None')
         self.stub('curl', '''
 import shutil
@@ -1004,7 +1006,7 @@ raise SystemExit(subprocess.call(['/usr/bin/install', *clean]))
         (self.prefix / 'run/systemd/system').mkdir(parents=True)
         self.stub('systemctl', 'Path(os.environ["TEST_STARTED"]).touch()')
         self.stub('headscale', '''
-if sys.argv[1] == 'version': print('headscale version v0.29.7')
+if sys.argv[1] == 'version': print('headscale version v0.29.8')
 elif sys.argv[1] == os.environ['TEST_FAIL_CHECK']: raise SystemExit(1)
 ''')
         for check in ('configtest', 'policy'):
@@ -1019,7 +1021,7 @@ elif sys.argv[1] == os.environ['TEST_FAIL_CHECK']: raise SystemExit(1)
     def test_failed_first_control_validation_removes_new_files(self):
         changes = self.control_runtime()
         self.stub('headscale', '''
-if sys.argv[1] == 'version': print('headscale version v0.29.7')
+if sys.argv[1] == 'version': print('headscale version v0.29.8')
 elif sys.argv[1] == 'configtest': raise SystemExit(1)
 ''')
         self.run_install(expected=1, changes=changes)
@@ -1038,7 +1040,7 @@ raise SystemExit(subprocess.call(['/bin/mv', *sys.argv[1:]]))
     def test_initial_policy_validation_does_not_require_running_headscale(self):
         changes = self.control_runtime()
         self.stub('headscale', '''
-if sys.argv[1] == 'version': print('headscale version v0.29.7')
+if sys.argv[1] == 'version': print('headscale version v0.29.8')
 elif sys.argv[1:3] == ['policy', 'check']:
     if '--bypass-grpc-and-access-database-directly' not in sys.argv:
         raise SystemExit('Headscale is not running; gRPC socket is unavailable')
@@ -1053,7 +1055,7 @@ elif sys.argv[1:3] == ['policy', 'check']:
         path.touch()
         changes = self.control_runtime()
         self.stub('headscale', '''
-if sys.argv[1] == 'version': print('headscale version v0.29.7')
+if sys.argv[1] == 'version': print('headscale version v0.29.8')
 elif sys.argv[1:3] == ['policy', 'check'] and '--bypass-grpc-and-access-database-directly' in sys.argv:
     raise SystemExit('Do not bypass a running server to access its database')
 ''')
